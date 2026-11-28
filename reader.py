@@ -1,8 +1,14 @@
 """Import: read a folder of .txt, .docx, .xlsx and .pdf files into document texts."""
 
 import os
+import re
 
 SUPPORTED = {".txt", ".docx", ".xlsx", ".pdf"}
+
+
+def natural_key(text):
+    """Sort key so that "d2" sorts before "d10": "d10" -> ["d", 10, ""]."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", text)]
 
 
 def extract_text(path):
@@ -52,17 +58,19 @@ def extract_text(path):
 
 def read_documents(data_dir):
     """
-    Read every supported file in a folder into (docs, skipped).
+    Read every supported file in a folder into (docs, file_names, skipped).
 
     Args:
         data_dir (str): folder to scan, e.g. "data"
 
     Returns:
-        tuple[dict, list]: (docs, skipped)
+        tuple[dict, dict, list]: (docs, file_names, skipped)
             docs: doc_id -> text, e.g. {"notes": "Hello world"}
+            file_names: doc_id -> real file name, e.g. {"notes": "notes.txt"}
             skipped: list of (file_name, reason) pairs, e.g. [("img.png", "unsupported extension")]
     """
     # Step 1: create an empty dict `docs` (doc_id -> text str)
+    #         and an empty dict `file_names` (doc_id -> file name str)
     # Step 2: create an empty list `skipped` (list of (file_name, reason) tuples)
     # Step 3: create an empty set `seen_ids` (to detect duplicate document IDs)
     # Step 4: list the entries in `data_dir` with os.listdir, sort them, and loop over each name `file_name`
@@ -83,8 +91,8 @@ def read_documents(data_dir):
     #   Step 4i: if `text` has no content after .strip() (empty string):
     #     Step 4i-i: append (file_name, "file with no text") to `skipped`
     #     Step 4i-ii: go to the next file name
-    #   Step 4j: otherwise store docs[doc_id] = text
+    #   Step 4j: otherwise store docs[doc_id] = text and file_names[doc_id] = file_name
     # Step 5: after the loop, if `docs` is empty:
     #   Step 5a: raise ValueError with the message "No document could be read from the folder"
-    # Step 6: return the tuple (docs, skipped)
+    # Step 6: return the tuple (docs, file_names, skipped)
     raise NotImplementedError("TODO: implement read_documents")
