@@ -133,10 +133,21 @@ class App:
         try:
             docs, file_names, skipped = reader.read_documents(folder)
             index = positional_index.build_index(docs)
-            os.makedirs(OUTPUT_DIR, exist_ok=True)
-            with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
-                json.dump(index, handle, indent=2, ensure_ascii=False)
             model = tfidf.compute(index)
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            outputs = {
+                OUTPUT_PATH: index,
+                os.path.join(OUTPUT_DIR, "raw_tf.json"): model["raw_tf"],
+                os.path.join(OUTPUT_DIR, "weighted_tf.json"): model["weighted_tf"],
+                os.path.join(OUTPUT_DIR, "df.json"): model["df"],
+                os.path.join(OUTPUT_DIR, "idf.json"): model["idf"],
+                os.path.join(OUTPUT_DIR, "tfidf.json"): model["tfidf"],
+                os.path.join(OUTPUT_DIR, "lengths.json"): model["lengths"],
+                os.path.join(OUTPUT_DIR, "normalized.json"): model["normalized"],
+            }
+            for path, payload in outputs.items():
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(payload, handle, indent=2, ensure_ascii=False)
 
             self.docs = docs
             self.file_names = file_names
