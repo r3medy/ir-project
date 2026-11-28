@@ -1,21 +1,12 @@
-"""Part A indexing: build a positional index of the documents with Spark."""
-
 import json
 import os
 import re
 import sys
 
 from pyspark.sql import SparkSession
-
 from reader import natural_key, read_documents
 
-
 def build_index(docs):
-    """
-    Build a positional index: term -> {doc -> [positions]}, positions counting from 1.
-
-    Terms and documents are in natural order ("d2" before "d10"), positions ascending.
-    """
     spark = SparkSession.builder.master("local").appName("PositionalIndex").getOrCreate()
     try:
         def make_pairs(item):
